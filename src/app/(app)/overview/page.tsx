@@ -17,6 +17,7 @@ import {
   myDevices,
   myInteractions,
   sendInteraction,
+  sendDeviceCommand,
   setDeviceMood,
   setDeviceMode,
   getDeviceMood,
@@ -123,29 +124,28 @@ export default function OverviewPage() {
 
   const sendAction = useMutation({
     mutationFn: async ({ type, payload }: { type: 'love' | 'nudge' | 'expression'; payload?: Record<string, unknown> }) => {
+      const isPartnerTarget = Boolean(partnerDevice?.device_id);
       const targetId = partnerDevice?.device_id || primaryDevice?.device_id;
       if (!targetId) {
         throw new Error('No companion device registered yet');
       }
 
       if (type === 'love') {
-        return sendInteraction({
-          type: 'emotion',
-          payload: { emotion: 'love', message: 'Sent with love' },
-          target_device_id: targetId,
-        });
+        const emotionPayload = { emotion: 'love', message: 'Sent with love' };
+        return isPartnerTarget
+          ? sendInteraction({ type: 'emotion', payload: emotionPayload, target_device_id: targetId })
+          : sendDeviceCommand(targetId, 'emotion', emotionPayload);
       } else if (type === 'nudge') {
-        return sendInteraction({
-          type: 'vibration',
-          payload: { pattern: 'heartbeat', duration_ms: 1200 },
-          target_device_id: targetId,
-        });
+        const vibrationPayload = { pattern: 'heartbeat', intensity: 'medium' };
+        return isPartnerTarget
+          ? sendInteraction({ type: 'vibration', payload: vibrationPayload, target_device_id: targetId })
+          : sendDeviceCommand(targetId, 'vibration', vibrationPayload);
       } else if (type === 'expression') {
-        return sendInteraction({
-          type: 'expression',
-          payload: payload || { name: 'happy' },
-          target_device_id: targetId,
-        });
+        const exprName = String(payload?.expression || payload?.name || 'happy');
+        const exprPayload = { expression: exprName };
+        return isPartnerTarget
+          ? sendInteraction({ type: 'expression', payload: exprPayload, target_device_id: targetId })
+          : sendDeviceCommand(targetId, 'expression', exprPayload);
       }
     },
     onSuccess: (_, variables) => {
