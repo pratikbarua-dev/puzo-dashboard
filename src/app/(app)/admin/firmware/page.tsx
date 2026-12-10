@@ -23,7 +23,7 @@ export default function AdminFirmwarePage() {
   const [file, setFile] = useState<File | null>(null);
   const [version, setVersion] = useState('');
   const [buildNumber, setBuildNumber] = useState('');
-  const [hardwareModel, setHardwareModel] = useState('ESP32-WROOM-32');
+  const [hardwareModel, setHardwareModel] = useState('ESP32-C3-Super-Mini');
   const [channel, setChannel] = useState('stable');
   const [notes, setNotes] = useState('');
   const [busy, setBusy] = useState(false);
@@ -140,6 +140,7 @@ export default function AdminFirmwarePage() {
             required
           />
           <Select label="Hardware model" value={hardwareModel} onChange={(e) => setHardwareModel(e.target.value)}>
+            <option>ESP32-C3-Super-Mini</option>
             <option>ESP32-WROOM-32</option>
             <option>ESP32-S3</option>
             <option>ESP32-C3</option>

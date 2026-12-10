@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Trash2, Edit3, Music4, WifiOff } from 'lucide-react';
+import { ArrowLeft, Trash2, Edit3, Music4, WifiOff, RotateCw } from 'lucide-react';
 import { myDevice, updateMyDevice, transferDevice, removeMyDevice, sendDeviceCommand } from '@/lib/api';
 import { PageHeader } from '@/components/PageHeader';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -42,6 +42,7 @@ export default function DeviceDetailPage() {
   const [username, setUsername] = useState('');
   const [removeOpen, setRemoveOpen] = useState(false);
   const [wifiResetOpen, setWifiResetOpen] = useState(false);
+  const [rebootOpen, setRebootOpen] = useState(false);
 
   const renameMut = useMutation({
     mutationFn: () => updateMyDevice(deviceId, { name: newName.trim() }),
@@ -79,6 +80,15 @@ export default function DeviceDetailPage() {
     onSuccess: () => {
       toast.success('Reset warning sent. Hold the B3F button for 5 seconds on PUZO to confirm.');
       setWifiResetOpen(false);
+    },
+    onError: (e) => toast.error(extractError(e).message),
+  });
+
+  const rebootMut = useMutation({
+    mutationFn: () => sendDeviceCommand(deviceId, 'restart', {}),
+    onSuccess: () => {
+      toast.success('Reboot command sent. PUZO will restart in a moment.');
+      setRebootOpen(false);
     },
     onError: (e) => toast.error(extractError(e).message),
   });
@@ -148,6 +158,9 @@ export default function DeviceDetailPage() {
             </Button>
             <Button variant="outline" onClick={() => setTransferOpen(true)} className="py-3">
               Transfer Ownership
+            </Button>
+            <Button variant="outline" onClick={() => setRebootOpen(true)} className="py-3">
+              <RotateCw size={16} /> Reboot Device
             </Button>
             <Button variant="outline" onClick={() => setWifiResetOpen(true)} className="py-3">
               <WifiOff size={16} /> Wi-Fi Reset
@@ -242,6 +255,16 @@ export default function DeviceDetailPage() {
         confirmLabel="Remove"
         onConfirm={() => removeMut.mutate()}
         busy={removeMut.isPending}
+      />
+
+      <ConfirmDialog
+        open={rebootOpen}
+        onClose={() => setRebootOpen(false)}
+        title="Reboot PUZO?"
+        message={`Restart "${device?.name || device?.device_id}" now? It will reconnect automatically in a few seconds.`}
+        confirmLabel="Reboot now"
+        onConfirm={() => rebootMut.mutate()}
+        busy={rebootMut.isPending}
       />
 
       <ConfirmDialog
