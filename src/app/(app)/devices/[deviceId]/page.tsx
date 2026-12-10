@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Trash2, Edit3, Music4, WifiOff, RotateCw } from 'lucide-react';
+import { ArrowLeft, Trash2, Edit3, Music4, WifiOff, RotateCw, Cake, Sparkles } from 'lucide-react';
 import { myDevice, updateMyDevice, transferDevice, removeMyDevice, sendDeviceCommand } from '@/lib/api';
 import { PageHeader } from '@/components/PageHeader';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -43,6 +43,8 @@ export default function DeviceDetailPage() {
   const [removeOpen, setRemoveOpen] = useState(false);
   const [wifiResetOpen, setWifiResetOpen] = useState(false);
   const [rebootOpen, setRebootOpen] = useState(false);
+  const [birthdayName, setBirthdayName] = useState('Barsha');
+  const [birthdayDate, setBirthdayDate] = useState('01-09');
 
   const renameMut = useMutation({
     mutationFn: () => updateMyDevice(deviceId, { name: newName.trim() }),
@@ -90,6 +92,25 @@ export default function DeviceDetailPage() {
       toast.success('Reboot command sent. PUZO will restart in a moment.');
       setRebootOpen(false);
     },
+    onError: (e) => toast.error(extractError(e).message),
+  });
+
+  const saveBirthdayMut = useMutation({
+    mutationFn: async () => {
+      const cleanName = birthdayName.trim();
+      const cleanDate = birthdayDate.trim();
+      if (!cleanName) throw new Error('Enter a birthday name');
+      if (!/^\d{2}-\d{2}$/.test(cleanDate)) throw new Error('Date must be MM-DD (e.g. 01-09)');
+      await sendDeviceCommand(deviceId, 'set_config', { key: 'birthday_name', value: cleanName });
+      await sendDeviceCommand(deviceId, 'set_config', { key: 'birthday_date', value: cleanDate });
+    },
+    onSuccess: () => toast.success(`Birthday mode scheduled for ${birthdayName.trim()} on ${birthdayDate.trim()} (24h)!`),
+    onError: (e) => toast.error(extractError(e).message),
+  });
+
+  const playBirthdayMut = useMutation({
+    mutationFn: () => sendDeviceCommand(deviceId, 'animation', { animation: 'birthday' }),
+    onSuccess: () => toast.success('Birthday show started on PUZO!'),
     onError: (e) => toast.error(extractError(e).message),
   });
 
@@ -178,6 +199,43 @@ export default function DeviceDetailPage() {
           <DeviceMoodCard deviceId={deviceId} />
         </div>
         <DeviceSettingsCard deviceId={deviceId} />
+
+        <Card className="rounded-[32px] p-5 sm:p-6 border border-[#EBF0F5] shadow-sm">
+          <CardHeader
+            title="Birthday Show (24h Mode)"
+            subtitle="Auto-plays on the birthday date & replays on double-tap all day (or 7-tap anytime)"
+            action={<Cake size={18} className="text-[#FF5A5F]" />}
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            <Input
+              label="Birthday Name"
+              value={birthdayName}
+              onChange={(e) => setBirthdayName(e.target.value)}
+              placeholder="Barsha"
+            />
+            <Input
+              label="Birthday Date (MM-DD)"
+              value={birthdayDate}
+              onChange={(e) => setBirthdayDate(e.target.value)}
+              placeholder="01-09"
+            />
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Button
+              variant="outline"
+              onClick={() => saveBirthdayMut.mutate()}
+              isLoading={saveBirthdayMut.isPending}
+            >
+              Save Schedule
+            </Button>
+            <Button
+              onClick={() => playBirthdayMut.mutate()}
+              isLoading={playBirthdayMut.isPending}
+            >
+              <Sparkles size={16} /> Play Birthday Show Now
+            </Button>
+          </div>
+        </Card>
 
         <Card className="rounded-[32px] p-5 sm:p-6 border border-[#EBF0F5] shadow-sm">
           <CardHeader
