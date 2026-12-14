@@ -21,7 +21,9 @@ const STATE_RE = /^[A-Za-z0-9_-]{16,128}$/;
 
 const NO_STORE = {
   'cache-control': 'no-store',
-  'referrer-policy': 'no-referrer',
+  // same-origin (not no-referrer): with no-referrer Chrome sends `Origin: null`
+  // on the confirm form's POST, which would fail the origin check below.
+  'referrer-policy': 'same-origin',
   'x-frame-options': 'DENY',
   'content-type': 'text/html; charset=utf-8',
 };
@@ -77,8 +79,11 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   // Cross-site form posts are rejected: only this page can trigger a link.
+  // Sec-Fetch-Site is set by the browser and cannot be forged by a page.
   const origin = request.headers.get('origin');
-  if (!origin || origin !== selfOrigin(request)) {
+  const sameOrigin =
+    origin === selfOrigin(request) || request.headers.get('sec-fetch-site') === 'same-origin';
+  if (!sameOrigin) {
     return page('Not allowed', '<h1>Not allowed</h1><p>Start again from the app.</p>', 403);
   }
 
