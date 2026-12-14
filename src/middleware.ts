@@ -19,6 +19,10 @@ export async function middleware(request: NextRequest) {
   if (!sessionCookie && !isAuthPage && !isApiRoute && !isPublicPage) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
+    url.search = '';
+    // Return to the page that needed sign-in (e.g. /link-app from the Android app).
+    const next = request.nextUrl.pathname + request.nextUrl.search;
+    if (next !== '/overview') url.searchParams.set('next', next);
     return NextResponse.redirect(url);
   }
 

@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { Pool } from 'pg';
-import { jwt } from 'better-auth/plugins';
+import { bearer, jwt } from 'better-auth/plugins';
 
 const baseURL = process.env.BETTER_AUTH_URL || 'http://localhost:3000';
 const jwtIssuer = process.env.AUTH_ISSUER || (process.env.PUZO_API_BASE?.includes('probaho.site') ? 'https://dashboard.probaho.site' : baseURL);
@@ -21,6 +21,10 @@ export const auth = betterAuth({
     },
   },
   plugins: [
+    // Lets the PUZO Companion Android app authenticate with
+    // `Authorization: Bearer <session token>` instead of a browser cookie.
+    // The token is issued by /link-app.
+    bearer(),
     jwt({
       jwks: {
         keyPairConfig: { alg: 'RS256' },

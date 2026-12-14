@@ -41,12 +41,19 @@ function LoginForm() {
     }
   }, [searchParams]);
 
+  // Only same-site relative paths are honoured, so `next` can't be used as an open redirect.
+  const nextParam = searchParams.get('next');
+  const callbackURL =
+    nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') && !nextParam.startsWith('/\\')
+      ? nextParam
+      : '/overview';
+
   const signIn = async () => {
     try {
       setIsLoading(true);
       const res = await authClient.signIn.social({
         provider: 'google',
-        callbackURL: '/overview',
+        callbackURL,
         errorCallbackURL: '/login',
       });
       if (res?.error) {
