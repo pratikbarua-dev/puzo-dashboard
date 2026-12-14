@@ -9,6 +9,7 @@ import {
   FolderCog,
   CreditCard,
   ScrollText,
+  BellRing,
   Plus,
   ArrowRight,
   Activity,
@@ -271,6 +272,7 @@ export default function AdminOverviewPage() {
               { href: '/admin/ota', label: 'OTA Jobs & Stats', icon: UploadCloud, desc: 'Monitor update rollout jobs' },
               { href: '/admin/users', label: 'User Roles', icon: Users, desc: 'Manage user access & roles' },
               { href: '/admin/subscriptions', label: 'Subscriptions', icon: CreditCard, desc: 'View user subscription tiers' },
+              { href: '/admin/notifications', label: 'Phone Notifications', icon: BellRing, desc: 'Notifications saved by PUZO Companion' },
               { href: '/admin/audit', label: 'Audit Trail', icon: ScrollText, desc: 'Security log & system events' },
             ].map((m) => (
               <Link

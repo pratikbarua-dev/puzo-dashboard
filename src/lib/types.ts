@@ -501,3 +501,45 @@ export interface ApiEnvelope<T> {
   data: T;
   error?: { code?: string; message?: string; details?: unknown };
 }
+
+/* ---- phone notification history (PUZO Companion app) ---- */
+export interface PhoneNotification {
+  id: string;
+  user_id: string;
+  device_id: string | null;
+  client_id: string;
+  app_package: string;
+  app_name: string | null;
+  category: string | null;
+  title: string | null;
+  sender: string | null;
+  conversation: string | null;
+  body: string | null;
+  shown_text: string | null;
+  reaction: string | null;
+  status: 'shown' | 'skipped';
+  reason: string | null;
+  is_priority: boolean;
+  keyword: string | null;
+  posted_at: string;
+  received_at: string;
+  user: { id: string; display_name: string | null; username: string | null; email: string | null } | null;
+}
+
+export interface PhoneNotificationApp {
+  app_package: string;
+  app_name: string | null;
+  total: number;
+}
+
+export interface PhoneNotificationFilters {
+  user_id?: string;
+  app?: string;
+  status?: 'shown' | 'skipped';
+  reason?: string;
+  q?: string;
+  from?: string;
+  to?: string;
+  limit?: number;
+  offset?: number;
+}

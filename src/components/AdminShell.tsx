@@ -12,6 +12,7 @@ import {
   Users,
   CreditCard,
   ScrollText,
+  BellRing,
   Shield,
   Menu,
   ArrowLeft,
@@ -36,6 +37,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/admin/content', label: 'Content', icon: Sparkles },
   { href: '/admin/users', label: 'Users', icon: Users },
   { href: '/admin/subscriptions', label: 'Subscriptions', icon: CreditCard },
+  { href: '/admin/notifications', label: 'Phone Notifications', icon: BellRing },
   { href: '/admin/audit', label: 'Audit Log', icon: ScrollText },
 ];
 

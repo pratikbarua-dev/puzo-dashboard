@@ -37,6 +37,9 @@ import type {
   EmotionEngineSettings,
   EmotionDecision,
   NotificationRecord,
+  PhoneNotification,
+  PhoneNotificationApp,
+  PhoneNotificationFilters,
 } from './types';
 
 export class ApiError extends Error {
@@ -410,6 +413,19 @@ export const adminSubscriptions = () =>
 
 export const adminAuditLogs = () =>
   request<{ logs: AuditLogEntry[] }>('GET', '/admin/audit-logs').then((d) => d.logs);
+
+export const adminPhoneNotifications = (f: PhoneNotificationFilters) => {
+  const qs = new URLSearchParams();
+  Object.entries(f).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+  });
+  return request<{ items: PhoneNotification[]; total: number; limit: number; offset: number }>(
+    'GET',
+    `/admin/phone-notifications?${qs.toString()}`,
+  );
+};
+export const adminPhoneNotificationApps = () =>
+  request<{ apps: PhoneNotificationApp[] }>('GET', '/admin/phone-notifications/apps').then((d) => d.apps);
 
 export const firmwareReleases = () =>
   request<{ releases: FirmwareRelease[] }>('GET', '/admin/firmware/releases').then(
