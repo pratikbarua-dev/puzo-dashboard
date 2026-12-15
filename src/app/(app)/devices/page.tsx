@@ -148,7 +148,7 @@ export default function DevicesPage() {
         <EmptyState
           icon={<Radio size={26} />}
           title="No PUZO paired yet"
-          message="Power on your PUZO, join its setup hotspot, then add it here to link it to your account."
+          message="Power on your PUZO: its screen shows a QR code. Set it up with the PUZO Companion app, or add it here and use its setup page."
           action={
             <Button onClick={() => setAddOpen(true)}>
               <Plus size={16} />
@@ -478,7 +478,7 @@ export default function DevicesPage() {
         open={wifiResetOpen}
         onClose={() => setWifiResetOpen(false)}
         title="Reset Wi-Fi"
-        message="Your PUZO will forget its saved network and reopen its setup hotspot. You will need to reconnect it to Wi-Fi from the setup portal."
+        message="Your PUZO will forget its saved network and reopen its setup hotspot. Then set it up again (Companion app or setup page); it stays linked to your account."
         confirmLabel="Reset Wi-Fi"
         onConfirm={() => wifiResetMut.mutate()}
         busy={wifiResetMut.isPending}
@@ -574,12 +574,16 @@ function AddDeviceSheet({ open, onClose }: { open: boolean; onClose: () => void 
 
           <ol className="flex flex-col gap-2 text-xs text-[#475569]">
             <li>
-              1. Join your PUZO&apos;s hotspot, then open{' '}
+              1. Join your PUZO&apos;s Wi-Fi (name and password are on its screen, or scan its QR
+              code with your phone camera), then open{' '}
               <span className="font-mono font-bold text-[#1E232B]">http://192.168.4.1</span>
             </li>
             <li>2. Enter the code above and your home Wi-Fi credentials.</li>
             <li>3. This screen updates automatically once your PUZO checks in.</li>
           </ol>
+          <p className="text-[11px] text-[#64748B]">
+            Easier on Android: the PUZO Companion app does all of this for you (Add PUZO › scan PUZO&apos;s screen).
+          </p>
 
           <p className="text-[11px] font-mono text-[#94A3B8]">
             Waiting for hardware… {expiresAt ? `code expires ${timeAgo(expiresAt)}` : ''}
