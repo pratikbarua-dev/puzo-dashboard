@@ -242,7 +242,7 @@ export interface Relationship {
   user1_id: string;
   user2_id: string;
   relationship_type: string;
-  status: 'pending' | 'active' | 'paused' | 'terminated';
+  status: 'pending' | 'active' | 'paused' | 'blocked' | 'terminated';
   created_by: string;
   created_at: string;
   updated_at: string;

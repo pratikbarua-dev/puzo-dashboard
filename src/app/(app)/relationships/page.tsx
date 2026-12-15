@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { HeartHandshake, Ban, Unlock, Pause, Play, Trash2 } from 'lucide-react';
-import { myRelationships, relationshipAction, unpair } from '@/lib/api';
+import { me, myRelationships, relationshipAction, unblockProfile, unpair } from '@/lib/api';
 import { PageHeader } from '@/components/PageHeader';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Card, Button, Loading, EmptyState, ConfirmDialog } from '@/components/ui';
@@ -19,8 +19,20 @@ export default function RelationshipsPage() {
   });
   const [unpairTarget, setUnpairTarget] = useState<Relationship | null>(null);
 
+  const { data: meData } = useQuery({ queryKey: ['me'], queryFn: me });
+  const myId = meData?.profile?.id;
+  const otherMember = (r: Relationship) => r.members?.find((m) => m.profile_id !== myId)?.profile_id;
+
   const act = useMutation({
-    mutationFn: ({ id, action }: { id: string; action: string }) => relationshipAction(id, action as never),
+    mutationFn: ({ id, action }: { id: string; action: string }) => {
+      if (action === 'unblock') {
+        const rel = relationships?.find((r) => r.id === id);
+        const other = rel ? otherMember(rel) : undefined;
+        if (!other) throw new Error('Could not find who to unblock');
+        return unblockProfile(other);
+      }
+      return relationshipAction(id, action as 'pause' | 'resume' | 'block');
+    },
     onSuccess: () => {
       toast.success('Updated');
       void queryClient.invalidateQueries({ queryKey: ['relationships'] });
@@ -103,20 +115,23 @@ export default function RelationshipsPage() {
                     <span className="text-sm font-bold text-[#1E232B] capitalize">{r.relationship_type}</span>
                     <div className="flex items-center gap-2">
                       <StatusBadge status={r.status} />
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => act.mutate({ id: r.id, action: 'block' })}
-                      >
-                        <Ban size={14} /> Block
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => act.mutate({ id: r.id, action: 'unblock' })}
-                      >
-                        <Unlock size={14} /> Unblock
-                      </Button>
+                      {r.status === 'blocked' ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => act.mutate({ id: r.id, action: 'unblock' })}
+                        >
+                          <Unlock size={14} /> Unblock
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => act.mutate({ id: r.id, action: 'block' })}
+                        >
+                          <Ban size={14} /> Block
+                        </Button>
+                      )}
                     </div>
                   </div>
                 ))}

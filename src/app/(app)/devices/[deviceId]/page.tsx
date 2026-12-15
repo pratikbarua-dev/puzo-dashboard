@@ -101,8 +101,7 @@ export default function DeviceDetailPage() {
       const cleanDate = birthdayDate.trim();
       if (!cleanName) throw new Error('Enter a birthday name');
       if (!/^\d{2}-\d{2}$/.test(cleanDate)) throw new Error('Date must be MM-DD (e.g. 01-09)');
-      await sendDeviceCommand(deviceId, 'set_config', { key: 'birthday_name', value: cleanName });
-      await sendDeviceCommand(deviceId, 'set_config', { key: 'birthday_date', value: cleanDate });
+      await sendDeviceCommand(deviceId, 'set_config', { birthday_name: cleanName, birthday_date: cleanDate });
     },
     onSuccess: () => toast.success(`Birthday mode scheduled for ${birthdayName.trim()} on ${birthdayDate.trim()} (24h)!`),
     onError: (e) => toast.error(extractError(e).message),

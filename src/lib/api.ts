@@ -271,11 +271,14 @@ export const relationship = (id: string): Promise<Relationship> =>
   );
 export const relationshipAction = (
   id: string,
-  action: 'pause' | 'resume' | 'block' | 'unblock',
+  action: 'pause' | 'resume' | 'block',
 ) =>
   request<{ relationship: Relationship }>('POST', `/relationships/${id}/${action}`, {}).then(
     (d) => d.relationship,
   );
+/** Unblock is keyed by the blocked person's profile id, not the relationship. */
+export const unblockProfile = (profileId: string) =>
+  request<unknown>('DELETE', `/relationships/${profileId}/block`);
 export const unpair = (id: string, reason?: string) =>
   request<{ relationship: Relationship }>('DELETE', `/relationships/${id}`, { reason });
 export const myBlocks = (): Promise<BlockEntry[]> =>
